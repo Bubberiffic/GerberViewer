@@ -158,13 +158,48 @@ namespace GerberViewer.Render
             Camera.FarPlaneDistance = Distance * 10;
         }
 
-        public void PanBy(double dx, double dy)
+        /// <summary>Ray through a pixel of a viewport of the given size.</summary>
+        void Ray(Point px, Size size, out Point3D origin, out Vector3D dir)
         {
             var look = Camera.LookDirection; look.Normalize();
             var right = Vector3D.CrossProduct(look, Camera.UpDirection); right.Normalize();
             var up = Vector3D.CrossProduct(right, look); up.Normalize();
-            double k = Distance * 0.0015;
-            Pan += -right * dx * k + up * dy * k;
+            double tw = Math.Tan(Camera.FieldOfView * Math.PI / 360); // WPF field of view is horizontal
+            double th = tw * size.Height / Math.Max(1, size.Width);
+            double nx = 2 * px.X / Math.Max(1, size.Width) - 1, ny = 1 - 2 * px.Y / Math.Max(1, size.Height);
+            origin = Camera.Position;
+            dir = look + right * (nx * tw) + up * (ny * th);
+        }
+
+        /// <summary>The point under the mouse: on the board (z = 0) if the ray hits it, otherwise on a plane facing the camera through the orbit centre.</summary>
+        public Point3D? Pick(Point px, Size size)
+        {
+            Ray(px, size, out var o, out var d);
+            if (Math.Abs(d.Z) > 1e-4)
+            {
+                double t = -o.Z / d.Z;
+                if (t > 0 && t < Distance * 20) return o + d * t;
+            }
+            var n = Camera.LookDirection; n.Normalize();
+            double den = Vector3D.DotProduct(d, n);
+            if (Math.Abs(den) < 1e-9) return null;
+            double tt = Vector3D.DotProduct((Point3D)Pan - o, n) / den;
+            return o + d * tt;
+        }
+
+        /// <summary>Moves the camera sideways so the grabbed world point sits under the mouse.</summary>
+        public void DragTo(Point3D grabbed, Point px, Size size)
+        {
+            Ray(px, size, out var o, out var d);
+            // intersect with the plane through the grabbed point that the grab was made on
+            Vector3D n = Math.Abs(grabbed.Z) < 1e-6 ? new Vector3D(0, 0, 1) : Camera.LookDirection;
+            n.Normalize();
+            double den = Vector3D.DotProduct(d, n);
+            if (Math.Abs(den) < 1e-6) return;
+            double t = Vector3D.DotProduct(grabbed - o, n) / den;
+            if (t <= 0) return;
+            var hit = o + d * t;
+            Pan += grabbed - hit;
             Update();
         }
     }

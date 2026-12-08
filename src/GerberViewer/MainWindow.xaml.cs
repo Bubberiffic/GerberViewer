@@ -287,12 +287,14 @@ namespace GerberViewer
                 : "Scroll to zoom, drag to pan, double-click to fit.";
         }
 
-        Point _vpLast; MouseButton? _vpButton;
+        Point _vpLast; MouseButton? _vpButton; Point3D? _grab;
 
         void Vp_Down(object sender, MouseButtonEventArgs e)
         {
             _vpLast = e.GetPosition(ThreeDView);
             _vpButton = e.ChangedButton;
+            if (_vpButton == MouseButton.Right)
+                _grab = _cam.Pick(_vpLast, new Size(ThreeDView.ActualWidth, ThreeDView.ActualHeight));
             ThreeDView.CaptureMouse();
         }
 
@@ -307,12 +309,13 @@ namespace GerberViewer
                 _cam.Pitch += d.Y * 0.4;
                 _cam.Update();
             }
-            else _cam.PanBy(d.X, d.Y);
+            else if (_grab is Point3D g)
+                _cam.DragTo(g, p, new Size(ThreeDView.ActualWidth, ThreeDView.ActualHeight));
         }
 
         void Vp_Up(object sender, MouseButtonEventArgs e)
         {
-            _vpButton = null;
+            _vpButton = null; _grab = null;
             ThreeDView.ReleaseMouseCapture();
         }
 

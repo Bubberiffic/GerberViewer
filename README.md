@@ -2,11 +2,11 @@
 
 A Windows desktop app that previews a PCB from its Gerber files: top, bottom, both sides, and a 3D view.
 
-![Top view](docs/images/top-view.png)
+![Top view, black mask with lead (HASL) pads](docs/images/top-view.png)
 
 ![3D view](docs/images/3d-view.png)
 
-![Both sides with green mask and lead (HASL) pads](docs/images/both-sides-green-hasl.png)
+![Both sides with green mask and gold (ENIG) pads](docs/images/both-sides-green-gold.png)
 
 **Run it:** download `GerberViewer.exe` from [Releases](../../releases) (self-contained, no install or .NET runtime needed). Open a Gerber `.zip`, a folder, or a set of files, or drag them onto the window.
 
@@ -14,7 +14,7 @@ A Windows desktop app that previews a PCB from its Gerber files: top, bottom, bo
 - **Soldermask, silkscreen, board (substrate)** colours: presets plus a *Custom* swatch (Windows colour picker).
 - **Pad finish:** Gold (ENIG) or Lead (HASL).
 - **Board thickness** for the 3D view: 1.6 mm default, 0.4 to 3.2 mm on the slider, any value in the box.
-- 2D views: scroll to zoom, drag to pan, double-click to fit. 3D: left-drag rotates, right-drag pans, scroll zooms; Top / Bottom / Edge / Reset buttons.
+- 2D views: scroll to zoom, drag to pan, double-click to fit. 3D: left-drag rotates, right-drag pans (the point you grab stays under the mouse), scroll zooms; Top / Bottom / Edge / Reset buttons.
 - **Save image...** exports the current view as PNG. Settings are remembered in `%APPDATA%\GerberViewer\settings.json`.
 
 ## What it reads
