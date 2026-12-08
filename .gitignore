@@ -5,3 +5,14 @@ dist/
 .vs/
 samples/
 screenshots/
+*.zip
+*.gbr
+*.GTL
+*.GBL
+*.GTS
+*.GBS
+*.GTO
+*.GBO
+*.GKO
+*.DRL
+*.drl

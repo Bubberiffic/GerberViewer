@@ -125,7 +125,7 @@ namespace GerberViewer.Render
 
         public static OrbitCamera DefaultCamera(Board b)
         {
-            var cam = new OrbitCamera { Distance = Math.Max(b.Bounds.Width, b.Bounds.Height) * 2.9 + 10 };
+            var cam = new OrbitCamera { Distance = Math.Max(b.Bounds.Width * 1.9, b.Bounds.Height * 2.9) + 10 };
             cam.Update();
             return cam;
         }

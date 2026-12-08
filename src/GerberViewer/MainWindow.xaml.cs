@@ -69,7 +69,8 @@ namespace GerberViewer
             _mask.ColorChanged += c => { _style.Mask = c; StyleChanged(); };
             _silk.ColorChanged += c => { _style.Silk = c; StyleChanged(); };
             _sub.ColorChanged += c => { _style.Substrate = c; StyleChanged(); };
-            if (_style.Finish == PadFinish.HaslLead) FinishLead.IsChecked = true;
+            FinishGold.IsChecked = _style.Finish != PadFinish.HaslLead;
+            FinishLead.IsChecked = _style.Finish == PadFinish.HaslLead;
             ThickSlider.Value = _thickness;
             ThickBox.Text = _thickness.ToString("0.0#");
             _settingsLoaded = true;

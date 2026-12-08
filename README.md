@@ -2,7 +2,13 @@
 
 A Windows desktop app that previews a PCB from its Gerber files: top, bottom, both sides, and a 3D view.
 
-**Run it:** `dist\GerberViewer.exe` (self-contained, no install or .NET runtime needed). Open a Gerber `.zip`, a folder, or a set of files, or drag them onto the window. A test board is in `samples\`.
+![Top view](docs/images/top-view.png)
+
+![3D view](docs/images/3d-view.png)
+
+![Both sides with green mask and lead (HASL) pads](docs/images/both-sides-green-hasl.png)
+
+**Run it:** download `GerberViewer.exe` from [Releases](../../releases) (self-contained, no install or .NET runtime needed). Open a Gerber `.zip`, a folder, or a set of files, or drag them onto the window.
 
 ## Controls
 - **Soldermask, silkscreen, board (substrate)** colours: presets plus a *Custom* swatch (Windows colour picker).
