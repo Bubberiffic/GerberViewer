@@ -1,0 +1,139 @@
+﻿<Window x:Class="GerberViewer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:GerberViewer.UI"
+        Title="Gerber Viewer" Width="1360" Height="880" MinWidth="900" MinHeight="600"
+        Background="{StaticResource ViewBg}" AllowDrop="True" WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="300"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Side panel -->
+        <Border Background="{StaticResource PanelBg}" BorderBrush="#33333A" BorderThickness="0,0,1,0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="18,16,18,18">
+                    <TextBlock Text="Gerber Viewer" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+                    <TextBlock Text="Preview a PCB from its Gerber files" Foreground="{StaticResource FgDim}" Margin="0,2,0,14"/>
+
+                    <Button x:Name="OpenBtn" Style="{StaticResource Primary}" Content="Open Gerber zip..." Click="Open_Click"/>
+                    <TextBlock Text="or drop a .zip, folder or files on the window" Foreground="{StaticResource FgDim}" FontSize="11" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+
+                    <Border Background="#26262C" CornerRadius="6" Padding="10,8" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock x:Name="BoardName" Text="No board loaded" Foreground="{StaticResource Fg}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="BoardInfo" Text="" Foreground="{StaticResource FgDim}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Header}" Text="SOLDERMASK"/>
+                    <ContentControl x:Name="MaskHost"/>
+
+                    <TextBlock Style="{StaticResource Header}" Text="SILKSCREEN"/>
+                    <ContentControl x:Name="SilkHost"/>
+
+                    <TextBlock Style="{StaticResource Header}" Text="BOARD (SUBSTRATE)"/>
+                    <ContentControl x:Name="SubHost"/>
+
+                    <TextBlock Style="{StaticResource Header}" Text="PAD FINISH"/>
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="FinishGold" Style="{StaticResource Seg}" GroupName="fin" IsChecked="True" Checked="Finish_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#EEB42C" Margin="0,0,6,0"/>
+                                <TextBlock Text="Gold (ENIG)"/>
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="FinishLead" Style="{StaticResource Seg}" GroupName="fin" Checked="Finish_Changed">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#CFD3D8" Margin="0,0,6,0"/>
+                                <TextBlock Text="Lead (HASL)"/>
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <TextBlock Style="{StaticResource Header}" Text="BOARD THICKNESS (3D)" Margin="0,14,0,4"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="64"/>
+                        </Grid.ColumnDefinitions>
+                        <Slider x:Name="ThickSlider" Minimum="0.4" Maximum="3.2" Value="1.6" TickFrequency="0.1"
+                                IsSnapToTickEnabled="True" VerticalAlignment="Center" ValueChanged="Thick_Changed"/>
+                        <TextBox x:Name="ThickBox" Grid.Column="1" Text="1.6" Margin="8,0,0,0" Padding="4,3"
+                                 Background="{StaticResource Ctl}" Foreground="{StaticResource Fg}" BorderBrush="{StaticResource CtlBorder}"
+                                 HorizontalContentAlignment="Right" KeyDown="ThickBox_KeyDown" LostFocus="ThickBox_LostFocus"/>
+                    </Grid>
+                    <TextBlock Text="mm  (1.6 mm is standard)" Foreground="{StaticResource FgDim}" FontSize="11" Margin="0,3,0,0"/>
+
+                    <Button Content="Save image..." Margin="0,18,0,0" Click="Save_Click" x:Name="SaveBtn" IsEnabled="False"/>
+                    <Button Content="Reset colors" Margin="0,8,0,0" Click="ResetColors_Click"/>
+
+                    <Expander Header="Layers found" Foreground="{StaticResource FgDim}" Margin="0,16,0,0">
+                        <TextBlock x:Name="LayerList" Foreground="{StaticResource FgDim}" FontFamily="Consolas" FontSize="11"
+                                   TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </Expander>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Main view -->
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal" Margin="16,12,16,8">
+                <RadioButton x:Name="ViewTop" Style="{StaticResource Seg}" GroupName="view" Content="Top" IsChecked="True" Checked="View_Changed"/>
+                <RadioButton x:Name="ViewBottom" Style="{StaticResource Seg}" GroupName="view" Content="Bottom" Checked="View_Changed"/>
+                <RadioButton x:Name="ViewBoth" Style="{StaticResource Seg}" GroupName="view" Content="Both sides" Checked="View_Changed"/>
+                <RadioButton x:Name="View3D" Style="{StaticResource Seg}" GroupName="view" Content="3D" Checked="View_Changed"/>
+            </StackPanel>
+
+            <Grid Grid.Row="1">
+                <ui:ZoomPanImage x:Name="TopView"/>
+                <ui:ZoomPanImage x:Name="BottomView" Visibility="Collapsed"/>
+                <Grid x:Name="BothView" Visibility="Collapsed">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition/>
+                        <ColumnDefinition/>
+                    </Grid.ColumnDefinitions>
+                    <ui:ZoomPanImage x:Name="BothTop"/>
+                    <ui:ZoomPanImage x:Name="BothBottom" Grid.Column="1"/>
+                    <TextBlock Text="TOP" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                    <TextBlock Grid.Column="1" Text="BOTTOM (flipped over)" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,6"/>
+                </Grid>
+                <Grid x:Name="ThreeDView" Visibility="Collapsed" Background="{StaticResource ViewBg}" ClipToBounds="True"
+                      MouseLeftButtonDown="Vp_Down" MouseRightButtonDown="Vp_Down" MouseMove="Vp_Move"
+                      MouseLeftButtonUp="Vp_Up" MouseRightButtonUp="Vp_Up" MouseWheel="Vp_Wheel">
+                    <Viewport3D x:Name="Viewport" IsHitTestVisible="False"/>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,12,0">
+                        <Button Content="Top" Margin="0,0,6,0" Padding="10,5" Click="Cam_Top"/>
+                        <Button Content="Bottom" Margin="0,0,6,0" Padding="10,5" Click="Cam_Bottom"/>
+                        <Button Content="Edge" Margin="0,0,6,0" Padding="10,5" Click="Cam_Edge"/>
+                        <Button Content="Reset" Padding="10,5" Click="Cam_Reset"/>
+                    </StackPanel>
+                </Grid>
+
+                <Border x:Name="EmptyHint" Background="#26262C" CornerRadius="10" Padding="30,24" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        BorderBrush="#3A3A44" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="Open a Gerber zip to preview your board" Foreground="{StaticResource Fg}" FontSize="16" HorizontalAlignment="Center"/>
+                        <TextBlock Text="Drag &amp; drop works too" Foreground="{StaticResource FgDim}" HorizontalAlignment="Center" Margin="0,6,0,0"/>
+                    </StackPanel>
+                </Border>
+                <Border x:Name="Busy" Background="#CC1E1E22" Visibility="Collapsed">
+                    <TextBlock x:Name="BusyText" Text="Loading..." Foreground="{StaticResource Fg}" FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="2" Background="{StaticResource PanelBg}" Padding="16,5">
+                <TextBlock x:Name="Status" Foreground="{StaticResource FgDim}" FontSize="12"
+                           Text="Scroll to zoom, drag to pan, double-click to fit. In 3D: left-drag rotates, right-drag pans, scroll zooms."/>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
+
